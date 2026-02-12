@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pablo Rodríguez — Portfolio</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --racing-green: #00352F;
+            --racing-green-dark: #00201C;
+            --racing-green-light: #004D40;
+            --lime: #D4FF00;
+            --lime-glow: #CCFF00;
+            --dark-bg: #0A0F0D;
+            --surface: #0F1512;
+            --text: #E8F5E9;
+            --text-muted: #8BA888;
+            --border: #1E3A32;
+            --accent-orange: #FF6B35;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', system-ui, sans-serif;
+            background: var(--dark-bg);
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .racing-lines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.02;
+        }
+
+        .racing-lines::before,
+        .racing-lines::after {
+            content: '';
+            position: absolute;
+            width: 2px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--lime) 0%, transparent 50%, var(--lime) 100%);
+        }
+
+        .racing-lines::before { left: 20%; }
+        .racing-lines::after { right: 20%; }
+
+        .grain {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.015;
+            background-image: url('data:image/svg+xml,%3Csvg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="noiseFilter"%3E%3CfeTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch"/%3E%3C/filter%3E%3Crect width="100%25" height="100%25" filter="url(%23noiseFilter)"/%3E%3C/svg%3E');
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 32px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 100px 0 80px;
+            position: relative;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 20%;
+            left: -10%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(212, 255, 0, 0.15) 0%, transparent 70%);
+            filter: blur(80px);
+            pointer-events: none;
+        }
+
+        .hero-label {
+            font-size: clamp(9px, 1.8vw, 11px);
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--lime);
+            margin-bottom: 20px;
+            animation: fadeInUp 0.6s ease-out;
+            font-weight: 600;
+        }
+
+        .hero-title {
+            font-size: clamp(48px, 9vw, 140px);
+            font-weight: 700;
+            line-height: 0.9;
+            margin-bottom: 32px;
+            letter-spacing: -0.04em;
+            animation: fadeInUp 0.6s ease-out 0.1s backwards;
+        }
+
+        .hero-title .accent {
+            color: var(--lime);
+            text-shadow: 0 0 40px rgba(212, 255, 0, 0.3);
+        }
+
+        .hero-title .line {
+            display: block;
+        }
+
+        .hero-description {
+            font-size: clamp(18px, 2.2vw, 26px);
+            max-width: 800px;
+            color: var(--text-muted);
+            margin-bottom: 48px;
+            animation: fadeInUp 0.6s ease-out 0.2s backwards;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        .hero-cta {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            animation: fadeInUp 0.6s ease-out 0.3s backwards;
+        }
+
+        .btn {
+            padding: 18px 36px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            border: 2px solid transparent;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .btn-primary {
+            background: var(--lime);
+            color: var(--racing-green-dark);
+            border-color: var(--lime);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(212, 255, 0, 0.4);
+            background: var(--lime-glow);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--lime);
+            border-color: var(--racing-green-light);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--lime);
+            background: rgba(212, 255, 0, 0.05);
+            transform: translateY(-2px);
+        }
+
+        section {
+            padding: 70px 0;
+        }
+
+        .section-header {
+            margin-bottom: 50px;
+        }
+
+        .section-title {
+            font-size: clamp(36px, 5vw, 80px);
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            line-height: 1;
+        }
+
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .bento-item {
+            background: linear-gradient(135deg, var(--surface) 0%, var(--racing-green-dark) 100%);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 36px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .bento-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--lime) 0%, var(--lime-glow) 100%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .bento-item::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(212, 255, 0, 0.1) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.7s ease;
+        }
+
+        .bento-item:hover {
+            transform: translateY(-8px);
+            border-color: var(--lime);
+            box-shadow: 0 20px 60px rgba(0, 53, 47, 0.6), 0 0 0 1px var(--lime);
+        }
+
+        .bento-item:hover::before {
+            opacity: 0.03;
+        }
+
+        .bento-item:hover::after {
+            opacity: 1;
+        }
+
+        .bento-tag {
+            display: inline-block;
+            padding: 8px 18px;
+            background: rgba(212, 255, 0, 0.1);
+            border: 1px solid var(--racing-green-light);
+            border-radius: 2px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .bento-tag.tag-research {
+            border-color: var(--lime);
+            color: var(--lime);
+        }
+
+        .bento-tag.tag-strategy {
+            border-color: #4CAF50;
+            color: #4CAF50;
+        }
+
+        .bento-tag.tag-press {
+            border-color: var(--accent-orange);
+            color: var(--accent-orange);
+        }
+
+        .bento-tag.tag-media {
+            border-color: #00BCD4;
+            color: #00BCD4;
+        }
+
+        .bento-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .bento-title {
+            font-size: clamp(20px, 2.2vw, 30px);
+            font-weight: 700;
+            margin-bottom: 14px;
+            line-height: 1.2;
+            letter-spacing: -0.02em;
+            transition: color 0.3s ease;
+        }
+
+        .bento-item:hover .bento-title {
+            color: var(--lime);
+        }
+
+        .bento-description {
+            font-size: 15px;
+            color: var(--text-muted);
+            line-height: 1.7;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .bento-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .bento-meta span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .bento-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--lime);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: gap 0.3s ease;
+        }
+
+        .bento-link:hover {
+            gap: 16px;
+        }
+
+        .bento-link::after {
+            content: '→';
+            font-size: 18px;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 48px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(180deg, var(--lime) 0%, var(--racing-green-light) 50%, transparent 100%);
+        }
+
+        .timeline-item {
+            margin-bottom: 50px;
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline-item:hover {
+            transform: translateX(8px);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -54px;
+            top: 8px;
+            width: 14px;
+            height: 14px;
+            border-radius: 2px;
+            background: var(--lime);
+            box-shadow: 0 0 0 6px var(--dark-bg), 0 0 20px rgba(212, 255, 0, 0.4);
+            transform: rotate(45deg);
+            transition: all 0.3s ease;
+        }
+
+        .timeline-item:hover::before {
+            box-shadow: 0 0 0 6px var(--dark-bg), 0 0 30px rgba(212, 255, 0, 0.6);
+        }
+
+        .timeline-date {
+            font-size: clamp(9px, 1.8vw, 11px);
+            color: var(--lime);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2.5px;
+            font-weight: 600;
+        }
+
+        .timeline-title {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            letter-spacing: -0.02em;
+            transition: color 0.3s ease;
+        }
+
+        .timeline-item:hover .timeline-title {
+            color: var(--lime);
+        }
+
+        .timeline-company {
+            font-size: 16px;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+            font-weight: 600;
+        }
+
+        .timeline-description {
+            font-size: 15px;
+            line-height: 1.7;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .timeline-description ul {
+            margin-top: 10px;
+            padding-left: 20px;
+        }
+
+        .timeline-description li {
+            margin-bottom: 8px;
+        }
+
+        .skills-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .skill-card {
+            background: linear-gradient(135deg, var(--surface) 0%, var(--racing-green-dark) 100%);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 32px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .skill-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--lime);
+            transform: scaleY(0);
+            transform-origin: top;
+            transition: transform 0.4s ease;
+        }
+
+        .skill-card:hover {
+            border-color: var(--lime);
+            transform: translateY(-6px);
+            box-shadow: 0 16px 48px rgba(0, 53, 47, 0.5);
+        }
+
+        .skill-card:hover::before {
+            transform: scaleY(1);
+        }
+
+        .skill-card h3 {
+            font-size: 19px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--lime);
+            letter-spacing: -0.01em;
+        }
+
+        .skill-card ul {
+            list-style: none;
+        }
+
+        .skill-card li {
+            padding: 10px 0;
+            font-size: 14px;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .skill-card:hover li {
+            color: var(--text);
+        }
+
+        .skill-card li:last-child {
+            border-bottom: none;
+        }
+
+        footer {
+            padding: 70px 0 45px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+            position: relative;
+        }
+
+        footer::before {
+            content: '';
+            position: absolute;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(212, 255, 0, 0.1) 0%, transparent 70%);
+            filter: blur(60px);
+            pointer-events: none;
+        }
+
+        .footer-title {
+            font-size: clamp(36px, 8vw, 64px);
+            font-weight: 700;
+            margin-bottom: 28px;
+            letter-spacing: -0.03em;
+            color: var(--lime);
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 36px;
+            flex-wrap: wrap;
+            margin-bottom: 45px;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--lime);
+            transform: translateY(-2px);
+        }
+
+        .footer-copyright {
+            font-size: clamp(9px, 1.8vw, 11px);
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 2.5px;
+            font-weight: 600;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @media (max-width: 968px) {
+            .bento-grid {
+                grid-template-columns: 1fr;
+            }
+
+            section {
+                padding: 60px 0;
+            }
+
+            .container {
+                padding: 0 24px;
+            }
+
+            .bento-item {
+                padding: 32px;
+            }
+
+            .timeline-title {
+                font-size: 23px;
+            }
+
+            .timeline-company {
+                font-size: 15px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .hero {
+                padding: 70px 0 50px;
+                min-height: auto;
+            }
+
+            .container {
+                padding: 0 20px;
+            }
+
+            .hero-label {
+                font-size: 9px;
+                letter-spacing: 2px;
+                margin-bottom: 16px;
+            }
+
+            .hero-title {
+                margin-bottom: 24px;
+            }
+
+            .hero-description {
+                margin-bottom: 32px;
+            }
+
+            .hero-cta {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+                padding: 16px 28px;
+                font-size: 13px;
+            }
+
+            section {
+                padding: 50px 0;
+            }
+
+            .section-header {
+                margin-bottom: 40px;
+            }
+
+            .bento-item {
+                padding: 28px;
+            }
+
+            .bento-tag {
+                font-size: 9px;
+                padding: 6px 14px;
+                margin-bottom: 18px;
+            }
+
+            .bento-title {
+                margin-bottom: 12px;
+            }
+
+            .bento-description {
+                font-size: 14px;
+                margin-bottom: 18px;
+            }
+
+            .bento-meta {
+                gap: 12px;
+                margin-bottom: 18px;
+            }
+
+            .bento-link {
+                font-size: 12px;
+            }
+
+            .timeline {
+                padding-left: 28px;
+            }
+
+            .timeline::before {
+                width: 2px;
+            }
+
+            .timeline-item {
+                margin-bottom: 40px;
+            }
+
+            .timeline-item::before {
+                left: -38px;
+                width: 12px;
+                height: 12px;
+            }
+
+            .timeline-date {
+                font-size: 9px;
+                letter-spacing: 2px;
+            }
+
+            .timeline-title {
+                font-size: 20px;
+            }
+
+            .timeline-company {
+                font-size: 14px;
+                margin-bottom: 12px;
+            }
+
+            .timeline-description {
+                font-size: 14px;
+            }
+
+            .timeline-description ul {
+                margin-top: 8px;
+                padding-left: 18px;
+            }
+
+            .timeline-description li {
+                margin-bottom: 7px;
+            }
+
+            .skills-container {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .skill-card {
+                padding: 28px;
+            }
+
+            .skill-card h3 {
+                font-size: 18px;
+                margin-bottom: 14px;
+            }
+
+            .skill-card li {
+                padding: 9px 0;
+                font-size: 13px;
+            }
+
+            footer {
+                padding: 60px 0 40px;
+            }
+
+            .footer-links {
+                flex-direction: column;
+                gap: 22px;
+                margin-bottom: 38px;
+            }
+
+            .footer-links a {
+                font-size: 14px;
+            }
+
+            .btn,
+            .bento-link,
+            .footer-links a {
+                -webkit-tap-highlight-color: rgba(212, 255, 0, 0.2);
+            }
+        }
+
+        @media (max-width: 375px) {
+            .container {
+                padding: 0 16px;
+            }
+
+            .bento-item {
+                padding: 24px;
+            }
+
+            .timeline {
+                padding-left: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="racing-lines"></div>
+    <div class="grain"></div>
+    
+    <div class="container">
+        <section class="hero">
+            <div class="hero-label">COMUNICACIÓN, ESTRATEGIA Y MARKETING DE CONTENIDOS</div>
+            <h1 class="hero-title">
+                <span class="line">Pablo Joel</span>
+                <span class="line accent">Rodríguez</span>
+            </h1>
+            <p class="hero-description">
+                Periodista y editor especializado en estrategia de contenidos. 
+Más de 7 años liderando comunicación corporativa y estrategias de contenidos B2B/B2C para mercados de Latinoamérica y España, integrando mirada periodística, data y objetivos de negocio.
+            </p>
+            <div class="hero-cta">
+                <a href="mailto:pabloerreo@gmail.com" class="btn btn-primary">Trabajemos juntos</a>
+                <a href="https://linkedin.com/in/pabloerreo" target="_blank" class="btn btn-secondary">LinkedIn</a>
+            </div>
+        </section>
+
+        <section>
+            <div class="section-header">
+                <h2 class="section-title">Proyectos</h2>
+            </div>
+
+            <div class="bento-grid">
+                <div class="bento-item">
+                    <span class="bento-tag tag-research">Insights</span>
+                    <div class="bento-content">
+                        <h3 class="bento-title">Encuesta de Beneficios HRTrends 2025</h3>
+                        <p class="bento-description">
+                            Producción, coordinación y publicación del estudio regional más relevante sobre beneficios corporativos en Latinoamérica. Reporte anual de referencia para el sector HR, con cobertura en medios líderes.
+                        </p>
+                        <div class="bento-meta">
+                            <span>📊 +1.000 empresas</span>
+                            <span>🌎 ARG · COL · CL · MX</span>
+                            <span>📈 Thought Leadership</span>
+                        </div>
+                        <a href="https://drive.google.com/drive/folders/1jxX6nNTEt0fo6Z4E8SRr7QEJnBWz6ZdF?usp=sharing" target="_blank" class="bento-link">Ver estudio</a>
+                    </div>
+                </div>
+
+                <div class="bento-item">
+                    <span class="bento-tag tag-strategy">Estrategia Editorial</span>
+                    <div class="bento-content">
+                        <h3 class="bento-title">Branded Content & Producción</h3>
+                        <p class="bento-description">
+                            Estrategia & Content House Dirección de contenidos estratégicos para ecosistemas globales y regionales (Mercado Ads, Payoneer, Pomelo y MODO, entre otros). Transformación de briefings complejos en narrativas omnicanal con estándares de calidad Tier 1, integrando visión comercial y excelencia editorial.
+                        </p>
+                        <div class="bento-meta">
+                            <span>📈 Gestión de proyectos</span>
+                            <span>🤝 Marcas líderes</span>
+                        </div>
+                        <a href="https://much.global/" target="_blank" class="bento-link">Ver casos de éxito</a>
+                    </div>
+                </div>
+
+                <div class="bento-item">
+                    <span class="bento-tag tag-press">Prensa Institucional</span>
+                    <div class="bento-content">
+                        <h3 class="bento-title">Gestión de Medios & PR</h3>
+                        <p class="bento-description">
+                            Estrategia de comunicación externa y prensa institucional para MUCH y Bonda en 6 mercados LATAM. Posicionamiento de voceros y agenda corporativa en medios líderes de negocios y tecnología.
+                        </p>
+                        <div class="bento-meta">
+                            <span>📰 Infobae</span>
+                            <span>📰 Clarín</span>
+                            <span>💼 iProfesional</span>
+                            <span>🎥 El Cronista</span>
+                            <span>🌎 Mexico Business</span>
+                        </div>
+                        <a href="https://mexicobusiness.news/media/audioarticle/2024/04/03/customized-benefits-key-business-success" target="_blank" class="bento-link">Ver publicación</a>
+<a href="https://www.linkedin.com/posts/bondacom_en-bonda-creemos-en-el-home-office-activity-7300510665591414784-I6dL/?originalSubdomain=es" target="_blank" class="bento-link">RRSS</a>
+
+                    </div>
+                </div>
+
+                <div class="bento-item">
+                    <span class="bento-tag tag-media">Medios nacionales</span>
+                    <div class="bento-content">
+                        <h3 class="bento-title">Periodismo</h3>
+                        <p class="bento-description">
+                            Cobertura de la agenda política y judicial nacional para Diario Perfil y Perfil.com, con enfoque en crónicas de investigación y primicias de alto impacto.
+                        </p>
+                        <div class="bento-meta">
+                            <span>🎓 Tea y Deportea - Posgrado en Periodismo de Investigación (USAL)</span>
+                            <span>✍️ +1.500 artículos publicados</span>
+                        </div>
+                        <a href="https://www.perfil.com/autores/prodriguez" target="_blank" class="bento-link">Ver archivo editorial</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="section-header">
+                <h2 class="section-title">Experiencia</h2>
+            </div>
+
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-date">2025 — 2026</div>
+                    <h3 class="timeline-title">Head of Nurture & Proof / Content Owner</h3>
+                    <div class="timeline-company">Vixiees — Barcelona, España (Remoto)</div>
+                    <div class="timeline-description">
+                             <li>Liderazgo de la estrategia de contenido y conversión full-funnel para plataforma SaaS B2C en 4 mercados (ES, MX, COL, CL).</p>
+                        <ul>
+                            <li>Diseño e implementación de sistema completo de nurture multicanal (WhatsApp, email, SMS, llamadas) para 400+ leads mensuales</li>
+                            <li>Construcción de repositorio de prueba social y contenido de ventas (casos de éxito, comparativas, guiones de ventas)</li>
+                            <li>Ownership directo sobre métricas de show rate, respuesta de leads y conversión lead-to-customer</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-date">2024 — 2025</div>
+                    <h3 class="timeline-title">Responsable de Comunicaciones Externas</h3>
+                    <div class="timeline-company">Bonda — Regional LATAM</div>
+                    <div class="timeline-description">
+                        <li>Estrategia de comunicación externa para 6 mercados (Argentina, México, Colombia, Chile, Perú, Uruguay).</p>
+                        <ul>
+                            <li>Producción y dirección editorial del estudio regional HRTrends, posicionándolo como referencia del sector HR en LATAM</li>
+                            <li>Gestión de prensa institucional con cobertura en medios líderes: Infobae, iProfesional, Cronista, Mexico Business</li>
+                            <li>Creación de contenido corporativo multicanal: gacetillas, columnas de opinión, branded content, employer branding</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-date">ENE — JUN 2024</div>
+                    <h3 class="timeline-title">Content Marketing Specialist</h3>
+                    <div class="timeline-company">MUCH (ex Muchnik) — Argentina</div>
+                    <div class="timeline-description">
+                            <li>Creación de contenido estratégico B2B y B2C para portafolio de marcas globales en sectores tecnología, consumo y servicios.</p>
+                        <ul>
+                            <li>Desarrollo de redacción institucional, campañas omnicanal y adaptaciones para redes sociales.</li>
+                            <li>Transformación de briefings técnicos en contenido estratégico y piezas accionables para diversas audiencias.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="timeline-item">
+                    <div class="timeline-date">2019 — 2023</div>
+                    <h3 class="timeline-title">Editor de Branded Content / Periodista</h3>
+                    <div class="timeline-company">Grupo Perfil — Argentina</div>
+                    <div class="timeline-description">
+                            <li>Producción editorial digital e impresa de contenido branded para marcas líderes (nacionales e internacionales) y cobertura periodística.</p>
+                        <ul>
+                            <li>Coordinación con equipos multidisciplinarios (redacción, diseño, comercial, marketing) para planificación, estrategia y publicación de contenidos in house</li>
+                            <li>Publicación de más de 100 proyectos editoriales anuales con estándares de calidad periodística</li>
+                            <li>Cobertura de agenda política y judicial con especialización en investigaciones de alto impacto</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section>
+            <div class="section-header">
+                <h2 class="section-title">Stack</h2>
+            </div>
+
+            <div class="skills-container">
+                <div class="skill-card">
+                    <h3>Comunicación Corporativa</h3>
+                    <ul>
+                        <li>Comunicación externa B2B/B2C</li>
+                        <li>Prensa institucional y gestión de medios</li>
+                        <li>Narrativa de marca y storytelling editorial</li>
+                        <li>Employer branding</li>
+                    </ul>
+                </div>
+
+                <div class="skill-card">
+                    <h3>Estrategia de Contenidos</h3>
+                    <ul>
+                        <li>Content marketing end-to-end</li>
+                        <li>Nurture multicanal (Email, WhatsApp, SMS)</li>
+                        <li>Sales enablement</li>
+                        <li>SEO editorial</li>
+                    </ul>
+                </div>
+
+                <div class="skill-card">
+                    <h3>Herramientas</h3>
+                    <ul>
+                        <li>HubSpot · Hootsuite · Semrush</li>
+                        <li>Miro · Adobe Suite · Premiere</li>
+                        <li>Jira · Trello · Notion </li>
+                        <li>Inteligencia Artificial aplicada a contenidos</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <h2 class="footer-title">¿Hablamos?</h2>
+            <div class="footer-links">
+                <a href="mailto:pabloerreo@gmail.com">PABLOERREO@GMAIL.COM</a>
+                <a href="https://linkedin.com/in/pabloerreo" target="_blank">LINKEDIN</a>
+                <a href="tel:+5491136017124">+54 9 11 3601-7124</a>
+            </div>
+            <p class="footer-copyright">© 2026 PABLO RODRÍGUEZ</p>
+        </footer>
+    </div>
+</body>
+</html>
